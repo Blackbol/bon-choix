@@ -1,0 +1,22 @@
+{
+  "name": "bon-choix",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Quiz: dans quelle situation, quel choix est le bon ?",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "render:art": "node scripts/render-illustrations.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}
