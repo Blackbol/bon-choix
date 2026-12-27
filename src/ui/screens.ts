@@ -25,10 +25,10 @@ export function introScreen(opts: {
 }): HTMLElement {
   const card = el('section', { class: 'card' });
   card.append(
-    el('p', { class: 'scene' }, ['Le quiz']),
-    el('h1', {}, ['Le Bon Choix']),
+    el('p', { class: 'scene' }, ['Quiz d’étiquette']),
+    el('h1', {}, ['Quel urinoir prendre ?']),
     el('p', { class: 'lede' }, [
-      `${opts.count} situations du quotidien. Quatre options chacune. Une seule est la bonne — et souvent, la raison est moins évidente qu'on croit.`,
+      `${opts.count} scènes de WC. Quatre options chacune. Une seule est la bonne — et souvent la raison est moins évidente qu'on croit.`,
     ]),
   );
   const start = el('button', { class: 'btn', type: 'button' }, ['Commencer']);
@@ -65,21 +65,21 @@ export function questionScreen(opts: {
     progress,
     el('p', { class: 'scene' }, [question.scene]),
     el('h1', {}, [question.prompt]),
+    el('figure', { class: 'scene-art' }, [
+      el('img', {
+        src: artUrl(question.art),
+        alt: question.scene,
+        width: '1200',
+        height: '600',
+        loading: index === 0 ? 'eager' : 'lazy',
+      }),
+    ]),
   );
 
   const list = el('ul', { class: 'options' });
   for (const option of question.options) {
     const button = el('button', { class: 'option', type: 'button' });
-    button.append(
-      el('img', {
-        src: artUrl(option.art),
-        alt: '',
-        width: '96',
-        height: '60',
-        loading: 'lazy',
-      }),
-      el('span', {}, [option.label]),
-    );
+    button.append(el('span', { class: 'label' }, [option.label]));
 
     if (answered) {
       button.disabled = true;

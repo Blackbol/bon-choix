@@ -126,13 +126,23 @@ h2 { font-size: 1.25rem; margin: 0 0 16px; line-height: 1.35; }
   outline-offset: 2px;
 }
 
-.option img {
-  width: 96px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 8px;
+.scene-art {
+  margin: 18px 0 0;
+}
+
+.scene-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: 12px;
   border: 1px solid var(--line);
-  flex: none;
+  background: var(--card);
+}
+
+.option .label {
+  flex: 1;
+}
   background: var(--bg);
 }
 
@@ -226,6 +236,6 @@ h2 { font-size: 1.25rem; margin: 0 0 16px; line-height: 1.35; }
 }
 
 @media (max-width: 480px) {
-  .option img { width: 72px; height: 46px; }
+  .scene-art img { border-radius: 10px; }
   h1 { font-size: 1.35rem; }
 }

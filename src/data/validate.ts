@@ -19,6 +19,10 @@ export function validateQuiz(questions: QuizQuestion[]): string[] {
     }
     seenQuestionIds.add(question.id);
 
+    if (!question.art || !question.art.trim()) {
+      errors.push(`${at}: illustration de scène manquante.`);
+    }
+
     if (question.options.length < 2) {
       errors.push(`${at}: il faut au moins deux options.`);
     }
@@ -31,10 +35,6 @@ export function validateQuiz(questions: QuizQuestion[]): string[] {
         errors.push(`${optionAt}: identifiant dupliqué.`);
       }
       seenOptionIds.add(option.id);
-
-      if (!option.art) {
-        errors.push(`${optionAt}: illustration manquante.`);
-      }
 
       if (
         !Number.isInteger(option.note) ||

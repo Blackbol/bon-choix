@@ -76,10 +76,21 @@ describe('createGame', () => {
   it('mémorise les réponses pour le partage', () => {
     const game = createGame(quiz);
     game.start();
-    game.answer(quiz[0]!.answerId);
+
+    const first = quiz[0]!;
+    const second = quiz[1]!;
+    const wrongIndex = second.options.findIndex((o) => o.id !== second.answerId);
+
+    game.answer(first.answerId);
     game.next();
-    game.answer(quiz[1]!.options.find((o) => o.id !== quiz[1]!.answerId)!.id);
-    expect(game.state.choices).toEqual([0, 1]);
+    game.answer(second.options[wrongIndex]!.id);
+
+    // positions attendues, calculées depuis le contenu plutôt que codées en dur
+    const expected = [
+      first.options.findIndex((o) => o.id === first.answerId),
+      wrongIndex,
+    ];
+    expect(game.state.choices).toEqual(expected);
   });
 
   it('reset revient à l\'intro', () => {

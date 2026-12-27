@@ -1,10 +1,11 @@
-# Le Bon Choix
+# Le Bon Urinoir
 
-Un quiz en huit situations du quotidien. Quatre options illustrées, une seule bonne réponse, et une
-raison qui n'est pas toujours évidente.
+Huit scènes de WC. Quatre options chacune, une seule bonne réponse, et une raison qui n'est pas
+toujours évidente.
 
-Sur le même principe que [Which urinal should you really pee in](https://www.buzzfeed.com/sydrobinson1/which-urinal-should-you-really-pee-in),
-mais appliqué à la distribution : caisse de supermarché, file, ascenseur, comptoir café, parking.
+Le principe suit [Which urinal should you really pee in](https://www.buzzfeed.com/sydrobinson1/which-urinal-should-you-really-pee-in) :
+une large illustration par question montrant la scène, et le choix d'un urinoir parmi plusieurs.
+Les illustrations et les textes sont originaux : ni les visuels du site, ni ses libellés ne sont repris.
 
 Le site est statique, sans compte ni backend, et se partage par simple lien.
 
@@ -17,23 +18,23 @@ Sur [GitHub Pages](https://blackbol.github.io/bon-choix/) — ou ouvrez `dist/in
 ```bash
 npm install
 npm run dev          # serveur de dev
-npm test             # 44 tests (données, score, moteur, UI, rendu)
-npm run render:art   # régénère les illustrations PNG depuis les SVG
+npm test             # 49 tests (données, score, moteur, UI, rendu)
+npm run render:art   # régénère les scènes PNG depuis les SVG
 npm run build        # typecheck + build dans dist/
 ```
 
-Le build exige que les illustrations soient à jour : `npm run render:art` tourne avant `vite build`
-en CI, et le script refuse tout id d'option sans illustration.
+Le build exige que les scènes soient à jour : `npm run render:art` tourne avant `vite build`
+en CI, et le script refuse toute question dont la scène n'est pas définie.
 
 ## Structure
 
 ```
-src/data/quiz.ts        le contenu : questions, options, bonne réponse, commentaire
-src/data/validate.ts    validation du contenu (id dupliqué, note hors plage, réponse absente)
+src/data/quiz.ts        le contenu : scènes, options, bonne réponse, commentaire
+src/data/validate.ts    validation du contenu (id dupliqué, scène absente, note hors plage)
 src/game.ts             moteur : écran courant, score, garde anti-double-clic
 src/scoring.ts          pourcentage, profil de résultat, lecture d'un hash partagé
 src/ui/screens.ts       rendu des trois écrans
-scripts/                génération des illustrations (SVG -> PNG via sharp)
+scripts/                génération des scènes (SVG -> PNG via sharp)
 tests/                  vitest
 ```
 
@@ -52,10 +53,10 @@ Une fois ce scope obtenu, il suffit de commiter et pousser le fichier.
 
 ## Illustrations
 
-Chaque option a un PNG généré par `scripts/render-illustrations.mjs`. Les dessins viennent de
-primitives SVG réutilisées (`scripts/illustrations/kit.mjs`) : pas de police embarquée, pas de binaire
-à éditer à la main. Les noms de fichiers sont en ASCII pour éviter les surprises d'encodage entre
-serveurs.
+Une scène par question, rendue en PNG 1200×600 (ratio 2:1) par `scripts/render-illustrations.mjs`.
+Les dessins viennent de primitives SVG réutilisées (`scripts/illustrations/kit.mjs`) : urinoirs, cloisons,
+cabines, personnages. Pas de police embarquée, pas de binaire à éditer à la main. Les noms de fichiers
+sont en ASCII pour éviter les surprises d'encodage entre serveurs.
 
 ## Tests
 

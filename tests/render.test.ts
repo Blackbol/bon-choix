@@ -8,6 +8,14 @@ describe('renderIllustration', () => {
     expect(png.length).toBeGreaterThan(0);
   });
 
+  it('rend au format large 2:1 (1200x600)', async () => {
+    const sharp = (await import('sharp')).default;
+    const png = await renderIllustration('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#123456"/></svg>');
+    const meta = await sharp(png).metadata();
+    expect(meta.width).toBe(1200);
+    expect(meta.height).toBe(600);
+  });
+
   it('rejette un SVG invalide', async () => {
     await expect(renderIllustration('ceci n\'est pas du svg')).rejects.toThrow();
   });

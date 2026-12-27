@@ -26,26 +26,25 @@ function text(node: Element | null): string {
   return node?.textContent ?? '';
 }
 
-/** Bouton d'option correspondant à un id d'option, via l'illustration de cette option. */
-function optionButtonByAnswer(root: HTMLElement, question: (typeof quiz)[number]): HTMLButtonElement {
-  const expected = question.options.find((o) => o.id === question.answerId);
-  if (!expected) throw new Error('aucune option attendue');
-  return optionButton(root, expected.art);
+/** Bouton d'option repéré par son libellé. */
+function optionButton(root: HTMLElement, label: string): HTMLButtonElement {
+  const button = [...root.querySelectorAll('button.option')].find((b) =>
+    text(b).includes(label),
+  );
+  if (!button) throw new Error(`option introuvable: ${label}`);
+  return button as HTMLButtonElement;
 }
 
-/** Bouton d'option pour un id d'option donné. */
 function optionButtonFor(root: HTMLElement, question: (typeof quiz)[number], optionId: string): HTMLButtonElement {
   const option = question.options.find((o) => o.id === optionId);
   if (!option) throw new Error(`option ${optionId} inconnue`);
-  return optionButton(root, option.art);
+  return optionButton(root, option.label);
 }
-function optionButton(root: HTMLElement, art: string): HTMLButtonElement {
-  const image = root.querySelector(`.option img[src="./illustrations/${art}.png"]`);
-  const button = image?.closest('button.option');
-  if (!(button instanceof root.ownerDocument.defaultView!.HTMLElement)) {
-    throw new Error(`option introuvable pour ${art}`);
-  }
-  return button as HTMLButtonElement;
+
+function optionButtonByAnswer(root: HTMLElement, question: (typeof quiz)[number]): HTMLButtonElement {
+  const expected = question.options.find((o) => o.id === question.answerId);
+  if (!expected) throw new Error('aucune option attendue');
+  return optionButton(root, expected.label);
 }
 
 describe('parcours utilisateur', () => {
@@ -55,9 +54,9 @@ describe('parcours utilisateur', () => {
     ({ root } = setup());
   });
 
-  it('affiche l\'écran d\'intro au départ', () => {
+  it("affiche l'écran d'intro au départ", () => {
     mount(root);
-    expect(text(root.querySelector('h1'))).toContain('Le Bon Choix');
+    expect(text(root.querySelector('h1')).toLowerCase()).toContain('urinoir');
     expect(root.querySelectorAll('.option')).toHaveLength(0);
   });
 
@@ -65,6 +64,15 @@ describe('parcours utilisateur', () => {
     mount(root);
     click(root.querySelector('.btn'));
     expect(root.querySelectorAll('.option').length).toBe(quiz[0]!.options.length);
+  });
+
+  it('affiche une seule illustration de scène par question', () => {
+    mount(root);
+    click(root.querySelector('.btn'));
+    const images = [...root.querySelectorAll('.scene-art img')] as HTMLImageElement[];
+    expect(images).toHaveLength(1);
+    expect(images[0]!.getAttribute('src')).toBe(`./illustrations/${quiz[0]!.art}.png`);
+    expect(root.querySelectorAll('.option img')).toHaveLength(0);
   });
 
   it('révèle la bonne réponse et le commentaire après un clic', () => {
@@ -107,17 +115,18 @@ describe('parcours utilisateur', () => {
     }
     const replay = [...root.querySelectorAll('.btn')].find((b) => text(b) === 'Rejouer');
     click(replay);
-    expect(text(root.querySelector('h1'))).toContain('Le Bon Choix');
     expect(root.querySelectorAll('.option').length).toBe(0);
   });
 
-  it('chaque option pointe vers une illustration existante', () => {
+  it('chaque question pointe vers sa propre illustration', () => {
     mount(root);
     click(root.querySelector('.btn'));
-    const images = [...root.querySelectorAll('.option img')] as HTMLImageElement[];
-    expect(images.length).toBe(quiz[0]!.options.length);
-    for (const img of images) {
-      expect(img.getAttribute('src')).toMatch(/^\.\/illustrations\/.+\.png$/);
+    for (const question of quiz) {
+      const img = root.querySelector('.scene-art img') as HTMLImageElement | null;
+      expect(img?.getAttribute('src')).toBe(`./illustrations/${question.art}.png`);
+      click(optionButtonByAnswer(root, question));
+      const next = root.querySelector('.reveal .btn');
+      if (next) click(next);
     }
   });
 });

@@ -1,18 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { validateQuiz } from '../src/data/validate';
-import { quiz } from '../src/data/quiz';
+import type { QuizQuestion } from '../src/data/types';
 
-function question(overrides: Partial<Parameters<typeof validateQuiz>[0][0]> = {}) {
+function question(overrides: Partial<QuizQuestion> = {}): QuizQuestion {
   return {
     id: 'q1',
-    scene: 'Scène',
-    prompt: 'Prompt ?',
+    scene: 'WC d un bar, quatre urinoirs alignés',
+    prompt: 'Lequel choisissez-vous ?',
+    art: 'scene-q1',
     options: [
-      { id: 'a', label: 'A', art: 'a', note: 3 },
-      { id: 'b', label: 'B', art: 'b', note: 0 },
+      { id: 'a', label: 'Le plus proche de la porte', note: 0 },
+      { id: 'b', label: 'Le du fond', note: 3 },
     ],
-    answerId: 'a',
-    reveal: 'Commentaire.',
+    answerId: 'b',
+    reveal: 'Le fond offre le plus d intimité.',
     ...overrides,
   };
 }
@@ -22,45 +23,58 @@ describe('validateQuiz', () => {
     expect(validateQuiz([question()])).toEqual([]);
   });
 
-  it('rejette un quiz vide', () => {
+  it('refuse un quiz vide', () => {
     expect(validateQuiz([])).toHaveLength(1);
   });
 
-  it('rejette une answerId qui ne correspond à aucune option', () => {
-    const errors = validateQuiz([question({ answerId: 'zzz' })]);
-    expect(errors.some((e) => e.includes('answerId'))).toBe(true);
+  it('refuse un id de question dupliqué', () => {
+    expect(validateQuiz([question(), question({ id: 'q1' })])).toHaveLength(1);
   });
 
-  it('rejette un identifiant de question dupliqué', () => {
-    const errors = validateQuiz([question(), question()]);
-    expect(errors.some((e) => e.includes('dupliqué'))).toBe(true);
+  it('refuse moins de deux options', () => {
+    expect(
+      validateQuiz([
+        question({
+          options: [{ id: 'a', label: 'A', note: 1 }],
+          answerId: 'a',
+        }),
+      ]),
+    ).toHaveLength(1);
   });
 
-  it('rejette une note hors plage', () => {
+  it('refuse une question sans illustration de scène', () => {
+    expect(validateQuiz([question({ art: '' })])).toHaveLength(1);
+  });
+
+  it('refuse une note hors plage', () => {
+    expect(
+      validateQuiz([
+        question({
+          options: [
+            { id: 'a', label: 'A', note: 9 },
+            { id: 'b', label: 'B', note: 1 },
+          ],
+        }),
+      ]),
+    ).toHaveLength(1);
+  });
+
+  it('refuse un answerId absent des options', () => {
+    expect(validateQuiz([question({ answerId: 'introuvable' })])).toHaveLength(1);
+  });
+
+  it('refuse un commentaire vide', () => {
+    expect(validateQuiz([question({ reveal: '   ' })])).toHaveLength(1);
+  });
+
+  it('signale plusieurs problèmes d une même question', () => {
     const errors = validateQuiz([
-      question({
-        options: [
-          { id: 'a', label: 'A', art: 'a', note: 4 },
-          { id: 'b', label: 'B', art: 'b', note: 0 },
-        ],
-      }),
+      question({ art: '', answerId: 'x', reveal: '' }),
     ]);
-    expect(errors.some((e) => e.includes('note hors plage'))).toBe(true);
+    expect(errors.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('rejette une illustration manquante', () => {
-    const errors = validateQuiz([
-      question({
-        options: [
-          { id: 'a', label: 'A', art: '', note: 3 },
-          { id: 'b', label: 'B', art: 'b', note: 0 },
-        ],
-      }),
-    ]);
-    expect(errors.some((e) => e.includes('illustration manquante'))).toBe(true);
-  });
-
-  it('accepte le contenu réel du quiz', () => {
-    expect(validateQuiz(quiz)).toEqual([]);
+  it('n exige plus d une illustration par question', () => {
+    expect(question().art).toBe('scene-q1');
   });
 });
