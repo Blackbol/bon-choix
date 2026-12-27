@@ -5,7 +5,8 @@ toujours évidente.
 
 Le principe suit [Which urinal should you really pee in](https://www.buzzfeed.com/sydrobinson1/which-urinal-should-you-really-pee-in) :
 une large illustration par question montrant la scène, et le choix d'un urinoir parmi plusieurs.
-Les illustrations et les textes sont originaux : ni les visuels du site, ni ses libellés ne sont repris.
+On clique l'urinoir dans l'image, pas une liste de boutons. Les illustrations et les textes sont
+originaux : ni les visuels du site, ni ses libellés ne sont repris.
 
 Le site est statique, sans compte ni backend, et se partage par simple lien.
 
@@ -17,10 +18,12 @@ Sur [GitHub Pages](https://blackbol.github.io/bon-choix/) — ou ouvrez `dist/in
 
 ```bash
 npm install
-npm run dev          # serveur de dev
-npm test             # 49 tests (données, score, moteur, UI, rendu)
-npm run render:art   # régénère les scènes PNG depuis les SVG
-npm run build        # typecheck + build dans dist/
+npm run dev             # serveur de dev
+npm test                # 57 tests (données, zones, score, moteur, UI, rendu)
+npm run render:art      # régénère les scènes PNG et les zones cliquables
+npm run check:art       # vérifie au pixel que chaque zone contient un urinoir
+npm run verify:journey  # rejoue le parcours sur le bundle construit (après build)
+npm run build           # typecheck + build dans dist/
 ```
 
 Le build exige que les scènes soient à jour : `npm run render:art` tourne avant `vite build`
@@ -30,13 +33,18 @@ en CI, et le script refuse toute question dont la scène n'est pas définie.
 
 ```
 src/data/quiz.ts        le contenu : scènes, options, bonne réponse, commentaire
+src/data/hotspots.ts    zones cliquables, générées depuis les définitions d'illustration
 src/data/validate.ts    validation du contenu (id dupliqué, scène absente, note hors plage)
 src/game.ts             moteur : écran courant, score, garde anti-double-clic
 src/scoring.ts          pourcentage, profil de résultat, lecture d'un hash partagé
-src/ui/screens.ts       rendu des trois écrans
-scripts/                génération des scènes (SVG -> PNG via sharp)
+src/ui/screens.ts       rendu des trois écrans, zones par-dessus l'image
+scripts/                génération des scènes, vérifications des zones et du parcours
 tests/                  vitest
 ```
+
+Les options sont données dans l'ordre gauche → droite de la scène, donc l'option *i* correspond à la
+*ième* zone. Les coordonnées sortent du même fichier que les dessins
+(`scripts/illustrations/definitions.mjs`) : l'image et les zones ne peuvent pas dériver.
 
 ## Déploiement
 
@@ -58,10 +66,15 @@ Les dessins viennent de primitives SVG réutilisées (`scripts/illustrations/kit
 cabines, personnages. Pas de police embarquée, pas de binaire à éditer à la main. Les noms de fichiers
 sont en ASCII pour éviter les surprises d'encodage entre serveurs.
 
+Chaque zone cliquable est un `<button>` positionné en pourcentages sur l'image : focus clavier visible,
+`aria-label` avec le libellé et la position, marque ✓ ou ✕ après la réponse. Un `<map>`/`<area>` aurait
+fait le même travail visuel sans focus clavier ni lecture par lecteur d'écran.
+
 ## Tests
 
 - `validate` : le contenu du quiz est vérifié, y compris les identifiants et les notes.
+- `hotspots` : une zone par option, dans le cadre, sans chevauchement, aucune scène orpheline.
 - `scoring` : bornes du pourcentage, profils, hash de partage malformé.
 - `game` : un clic par question, score, navigation, reset.
-- `app` : parcours complet en jsdom, du bouton « Commencer » au résultat.
+- `app` : parcours complet en jsdom, zones cliquables, légende, résultat.
 - `render` : le script refuse un SVG vide ou invalide.

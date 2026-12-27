@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../data/types';
+import type { Spot } from '../data/hotspots';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -43,10 +44,11 @@ export function questionScreen(opts: {
   index: number;
   total: number;
   answeredId: string | null;
+  spots: Spot[];
   onAnswer: (optionId: string) => void;
   onNext: () => void;
 }): HTMLElement {
-  const { question, index, total, answeredId, onAnswer, onNext } = opts;
+  const { question, index, total, answeredId, spots, onAnswer, onNext } = opts;
   const answered = answeredId !== null;
   const wasRight = answeredId === question.answerId;
 
@@ -65,38 +67,13 @@ export function questionScreen(opts: {
     progress,
     el('p', { class: 'scene' }, [question.scene]),
     el('h1', {}, [question.prompt]),
-    el('figure', { class: 'scene-art' }, [
-      el('img', {
-        src: artUrl(question.art),
-        alt: question.scene,
-        width: '1200',
-        height: '600',
-        loading: index === 0 ? 'eager' : 'lazy',
-      }),
-    ]),
+    el('figure', { class: 'scene-art' }, [artwork(question, spots, answered, answeredId, onAnswer)]),
+    answered
+      ? el('p', { class: 'hint' }, ['La bonne réponse est marquée sur l’image.'])
+      : el('p', { class: 'hint' }, ['Cliquez sur l’urinoir visé, directement dans l’image.']),
   );
 
-  const list = el('ul', { class: 'options' });
-  for (const option of question.options) {
-    const button = el('button', { class: 'option', type: 'button' });
-    button.append(el('span', { class: 'label' }, [option.label]));
-
-    if (answered) {
-      button.disabled = true;
-      if (option.id === question.answerId) {
-        button.classList.add('correct');
-        button.append(el('span', { class: 'mark', 'aria-hidden': 'true' }, ['✓']));
-      } else if (option.id === answeredId) {
-        button.classList.add('wrong');
-        button.append(el('span', { class: 'mark', 'aria-hidden': 'true' }, ['✕']));
-      }
-    } else {
-      button.addEventListener('click', () => onAnswer(option.id));
-    }
-    list.append(el('li', {}, [button]));
-  }
-
-  card.append(list);
+  card.append(legend(question, answered, answeredId));
 
   const live = el('div', { class: 'reveal', role: 'status', 'aria-live': 'polite' });
   if (answered) {
@@ -115,6 +92,76 @@ export function questionScreen(opts: {
   card.append(live);
 
   return card;
+}
+
+/** L'image avec une zone cliquable par urinoir, superposée. */
+function artwork(
+  question: QuizQuestion,
+  spots: Spot[],
+  answered: boolean,
+  answeredId: string | null,
+  onAnswer: (optionId: string) => void,
+): HTMLElement {
+  const image = el('img', {
+    src: artUrl(question.art),
+    alt: question.scene,
+    width: '1200',
+    height: '600',
+    loading: 'eager',
+  });
+
+  const overlay = el('div', { class: 'hotspots' });
+  question.options.forEach((option, position) => {
+    const spot = spots[position];
+    if (!spot) return;
+
+    const button = el('button', {
+      class: 'hotspot',
+      type: 'button',
+      'aria-label': `${option.label} — urinoir ${position + 1} sur ${question.options.length}`,
+      title: option.label,
+    });
+    button.style.left = `${spot.left}%`;
+    button.style.top = `${spot.top}%`;
+    button.style.width = `${spot.width}%`;
+    button.style.height = `${spot.height}%`;
+
+    const badge = el('span', { class: 'hotspot-num', 'aria-hidden': 'true' }, [`${position + 1}`]);
+    if (answered) {
+      button.disabled = true;
+      if (option.id === question.answerId) {
+        button.classList.add('correct');
+        badge.textContent = '✓';
+      } else if (option.id === answeredId) {
+        button.classList.add('wrong');
+        badge.textContent = '✕';
+      }
+    } else {
+      button.addEventListener('click', () => onAnswer(option.id));
+    }
+    button.append(badge);
+    overlay.append(button);
+  });
+
+  return el('div', { class: 'artwork' }, [image, overlay]);
+}
+
+/** Legendre numrottee : relie chaque chiffre de l'image a son libelle. */
+function legend(question: QuizQuestion, answered: boolean, answeredId: string | null): HTMLElement {
+  const list = el('ol', { class: 'legend' });
+  question.options.forEach((option, position) => {
+    const item = el('li', {});
+    if (answered && option.id === question.answerId) item.classList.add('correct');
+    if (answered && option.id === answeredId && option.id !== question.answerId) {
+      item.classList.add('wrong');
+    }
+    item.append(
+      el('span', { class: 'legend-num', 'aria-hidden': 'true' }, [`${position + 1}`]),
+      el('span', { class: 'legend-label' }, [option.label]),
+    );
+    list.append(item);
+  });
+  return list;
 }
 
 export function resultScreen(opts: {

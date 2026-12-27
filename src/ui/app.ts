@@ -1,4 +1,5 @@
 import { quiz } from '../data/quiz';
+import { hotspots } from '../data/hotspots';
 import { createGame } from '../game';
 import { buildProfile, scorePercent } from '../scoring';
 import { introScreen, questionScreen, resultScreen } from './screens';
@@ -28,6 +29,7 @@ export function mount(root: HTMLElement): void {
           index: state.index,
           total: quiz.length,
           answeredId: state.answeredId,
+          spots: hotspots[question.art] ?? [],
           onAnswer: (optionId) => { game.answer(optionId); render(); },
           onNext: () => { game.next(); render(); },
         }),

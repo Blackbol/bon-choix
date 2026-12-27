@@ -2,7 +2,8 @@ import type { QuizQuestion } from './types';
 
 /**
  * Huit scènes, quatre options chacune, une seule bonne réponse.
- * Une illustration de scène par question (format large 2:1), comme le format original.
+ * Les options sont données dans l'ordre gauche → droite de la scène :
+ * l'option i correspond à la ième zone cliquable de l'illustration.
  */
 export const quiz: QuizQuestion[] = [
   {
@@ -18,33 +19,33 @@ export const quiz: QuizQuestion[] = [
     ],
     answerId: 'fond',
     reveal:
-      'Rien ne dit que le premier arrivé est le mieux placé. Au fond, personne ne passe derrière vous et personne ne vous regarde arriver. L’intimité se gagne en marchant.',
+      'Rien ne dit que le premier de la rangée soit le mieux placé. Au fond, personne ne passe derrière vous et personne ne vous regarde arriver. L’intimité se gagne en marchant.',
   },
   {
     id: 'panne',
     scene: 'Un urinoir barré d’un panneau',
-    prompt: 'L’un des urinoirs affiche « en panne ». Les autres sont libres.',
+    prompt: 'L’un des urinoirs affiche « en panne ». Lequel prenez-vous ?',
     art: 'scene-panne',
     options: [
-      { id: 'panne-quand-me', label: 'Le barré : le panneau ne prouve rien', note: 0 },
+      { id: 'barre', label: 'Le barré « en panne »', note: 0 },
       { id: 'suivant', label: 'Le suivant dans la rangée', note: 3 },
-      { id: 'attendre', label: 'Attendre la réparation', note: 1 },
-      { id: 'demander', label: 'Demander où est le problème', note: 2 },
+      { id: 'loin', label: 'Plus loin dans la rangée', note: 2 },
+      { id: 'fond', label: 'Le du fond', note: 1 },
     ],
     answerId: 'suivant',
     reveal:
-      'Un panneau « en panne » posé là a une raison d’être, et cette raison vous concerne. Prendre le suivant coûte trois pas. Insister coûte une histoire.',
+      'Un panneau « en panne » a une raison, et cette raison vous concerne. Prendre le suivant coûte trois pas. Insister coûte une histoire.',
   },
   {
     id: 'voisin',
-    scene: 'Voisin déjà en place au urinoir central',
-    prompt: 'Quelqu’un est déjà en place au milieu. Le reste est libre.',
+    scene: 'Voisin déjà en place au deuxième urinoir',
+    prompt: 'Quelqu’un est déjà en place. Lequel choisissez-vous ?',
     art: 'scene-voisin',
     options: [
-      { id: 'cote-a-cote', label: 'Juste à côté, pour gagner du temps', note: 0 },
+      { id: 'pres-porte', label: 'Le tout près de la porte', note: 2 },
+      { id: 'cote-a-cote', label: 'Juste à côté du voisin', note: 0 },
+      { id: 'autre-cote', label: 'De l’autre côté du voisin', note: 1 },
       { id: 'oppose', label: 'Au bout opposé', note: 3 },
-      { id: 'attendre-libre', label: 'Attendre qu’il libère le central', note: 1 },
-      { id: 'se-tordre', label: 'Se pencher au-dessus du central', note: 0 },
     ],
     answerId: 'oppose',
     reveal:
@@ -52,14 +53,14 @@ export const quiz: QuizQuestion[] = [
   },
   {
     id: 'proprete',
-    scene: 'Un urinoir propre, un autre entartré',
-    prompt: 'L’un est propre, l’autre est entartré et fissuré. Les deux sont libres.',
+    scene: 'Un urinoir fissuré, un autre entartré',
+    prompt: 'Les quatre sont libres, dans des états différents. Lequel ?',
     art: 'scene-proprete',
     options: [
-      { id: 'propre-loin', label: 'Le propre, même plus loin', note: 3 },
-      { id: 'sale-pres', label: 'Le sale, parce qu’il est plus proche', note: 0 },
-      { id: 'les-deux', label: 'Les deux, au cas où', note: 1 },
-      { id: 'renoncer', label: 'Renoncer et rentrer', note: 2 },
+      { id: 'fissure', label: 'Le fissuré, le plus proche', note: 0 },
+      { id: 'propre-pres', label: 'Le propre, à portée de main', note: 2 },
+      { id: 'entartre', label: 'L’entartré', note: 1 },
+      { id: 'propre-loin', label: 'Le propre, tout au fond', note: 3 },
     ],
     answerId: 'propre-loin',
     reveal:
@@ -67,62 +68,62 @@ export const quiz: QuizQuestion[] = [
   },
   {
     id: 'cabine',
-    scene: 'Cabine libre, rangée d’urinoirs négligée',
-    prompt: 'La cabine est libre. La rangée d’urinoirs est négligée.',
+    scene: 'Cabine libre, rangée d’urinoirs délabrés',
+    prompt: 'La cabine est libre. La rangée est dans cet état. Que prenez-vous ?',
     art: 'scene-cabine',
     options: [
-      { id: 'urinoir-etre', label: 'L’urinoir, par habitude', note: 1 },
       { id: 'cabine', label: 'La cabine', note: 3 },
-      { id: 'urinoir-pres', label: 'L’urinoir le plus proche de la cabine', note: 0 },
-      { id: 'attendre-cabine', label: 'Attendre que la cabine soit « plus utile »', note: 2 },
+      { id: 'urinoir-proche', label: 'L’urinoir le plus proche', note: 1 },
+      { id: 'urinoir-milieu', label: 'L’urinoir du milieu', note: 0 },
+      { id: 'urinoir-fond', label: 'L’urinoir du fond', note: 2 },
     ],
     answerId: 'cabine',
     reveal:
-      'Une cabine fermée coûte la même chose qu’un urinoir, offre plus d’intimité et permet de poser quelque chose. L’habitude n’est pas un argument.',
+      'Une cabine fermée coûte le même chose qu’un urinoir, offre plus d’intimité et permet de poser quelque chose. L’habitude n’est pas un argument.',
   },
   {
     id: 'file',
     scene: 'Deux personnes attendent près de l’entrée',
-    prompt: 'Deux personnes attendent aux urinoirs de l’entrée. Vous arrivez.',
+    prompt: 'Deux personnes attendent aux urinoirs de l’entrée. Lequel ?',
     art: 'scene-file',
     options: [
-      { id: 'derriere', label: 'Derrière elles, par politesse', note: 1 },
-      { id: 'fond-file', label: 'Aller au fond, où il n’y a personne', note: 3 },
-      { id: 'demander-file', label: 'Demander s’il y a de la place au fond', note: 2 },
-      { id: 'sortir', label: 'Sortir du WC', note: 0 },
+      { id: 'occupe', label: 'L’urinoir déjà occupé', note: 0 },
+      { id: 'derriere', label: 'Derrière la première en attente', note: 1 },
+      { id: 'libre-pres', label: 'Le libre juste après', note: 2 },
+      { id: 'fond', label: 'Le du fond, où il n’y a personne', note: 3 },
     ],
-    answerId: 'fond-file',
+    answerId: 'fond',
     reveal:
-      'Faire la queue à trois mètres de trois urinoirs vides n’est pas de la politesse, c’est de l’inertie. Le fond est déjà libre : c’est le seul endroit où personne n’attend.',
+      'Faire la queue à trois mètres de trois urinoirs vides n’est pas de la politesse, c’est de l’inertie. Le fond est libre : le seul endroit où personne n’attend.',
   },
   {
     id: 'partition',
-    scene: 'Deux urinoirs sans séparation',
-    prompt: 'Deux urinoirs collés, sans séparation. Plus loin, il y en a un avec une cloison.',
+    scene: 'Deux urinoirs collés, plus loin une cloison',
+    prompt: 'Deux urinoirs collés sans séparation. Plus loin, il en est un isolé. Lequel ?',
     art: 'scene-partition',
     options: [
-      { id: 'colle', label: 'Celle du milieu, la plus pratique', note: 0 },
-      { id: 'cloison', label: 'Celle avec la cloison, plus isolée', note: 3 },
-      { id: 'les-deux-partition', label: 'Les deux, en alternant', note: 1 },
-      { id: 'cloison-pres', label: 'Celle juste à côté de la cloison', note: 2 },
+      { id: 'colle-gauche', label: 'Celui de gauche, collé', note: 0 },
+      { id: 'colle-droite', label: 'Celui de droite, collé', note: 1 },
+      { id: 'cloison', label: 'Celui avec la cloison', note: 2 },
+      { id: 'isole', label: 'L’isolé, tout au fond', note: 3 },
     ],
-    answerId: 'cloison',
+    answerId: 'isole',
     reveal:
       'Une cloison ne règle pas la question de l’hygiène, mais elle règle celle du regard. C’est déjà beaucoup, et c’est gratuit.',
   },
   {
     id: 'nocturne',
     scene: 'WC éclair faiblement, la nuit',
-    prompt: 'Vous arrivez la nuit, dans une demi-obscurité. Tous les urinoirs sont libres.',
+    prompt: 'Vous arrivez la nuit, dans une demi-obscurité. Lequel ?',
     art: 'scene-nocturne',
     options: [
-      { id: 'obscur-fond', label: 'Le plus sombre, au fond', note: 1 },
-      { id: 'clair-pres', label: 'Le mieux éclairé, près de la porte', note: 3 },
-      { id: 'tatonner', label: 'Tâter le premier venu', note: 0 },
-      { id: 'retenir', label: 'Retenir et remettre au matin', note: 2 },
+      { id: 'eclaire', label: 'Le mieux éclairé, près de la porte', note: 3 },
+      { id: 'deuxieme', label: 'Le deuxième', note: 1 },
+      { id: 'troisieme', label: 'Le troisième', note: 0 },
+      { id: 'fond-sombre', label: 'Le du fond, dans l’ombre', note: 1 },
     ],
-    answerId: 'clair-pres',
+    answerId: 'eclaire',
     reveal:
-      'La nuit, l’inconnu coûte plus cher que l’inconfort. Un urinoir mal éclairé, c’est la main qui manque la cible. La porte est plus proche, et la lumière est là.',
+      'La nuit, l’inconnu coûte plus cher que l’inconfort. Un urinoir mal éclairé, c’est la main qui manque la cible. La porte est plus proche, et la lumière aussi.',
   },
 ];
