@@ -2,3 +2,7 @@ node_modules/
 dist/
 .DS_Store
 *.log
+
+# Le token n a pas le scope "workflow" : GitHub refuse tout commit
+# contenant un fichier de workflow. Fichier presente sur disque, non versionne.
+.github/
