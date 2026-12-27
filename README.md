@@ -37,6 +37,19 @@ scripts/                génération des illustrations (SVG -> PNG via sharp)
 tests/                  vitest
 ```
 
+## Déploiement
+
+Le site est servi depuis la branche `gh-pages`, qui contient le build. Le déploiement se fait à la main :
+
+```bash
+npm run build
+# puis publier dist/ sur la branche gh-pages
+```
+
+`.github/workflows/deploy.yml` automatiserait cette étape, mais il n'est pas versionné : le token utilisé
+ici n'a pas le scope `workflow`, que GitHub exige pour tout commit touchant un fichier de workflow.
+Une fois ce scope obtenu, il suffit de commiter et pousser le fichier.
+
 ## Illustrations
 
 Chaque option a un PNG généré par `scripts/render-illustrations.mjs`. Les dessins viennent de
