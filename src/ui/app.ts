@@ -1,20 +1,27 @@
 import { quiz } from '../data/quiz';
 import { hotspots } from '../data/hotspots';
 import { createGame } from '../game';
-import { buildProfile, scorePercent } from '../scoring';
+import { buildProfile, parseSharedState, scorePercent } from '../scoring';
 import { introScreen, questionScreen, resultScreen } from './screens';
 
 export function mount(root: HTMLElement): void {
   const game = createGame(quiz);
+
+  // Un lien partage ouvre directement le resultat, sans rejouer le parcours.
+  const shared = parseSharedState(window.location.hash);
+  if (shared) game.restore(shared);
 
   function render(): void {
     root.replaceChildren();
     const state = game.state;
 
     if (state.screen === 'intro') {
+      root.className = 'is-intro';
       root.append(introScreen({ count: quiz.length, onStart: () => { game.start(); render(); } }));
       return;
     }
+
+    root.className = '';
 
     if (state.screen === 'question') {
       const question = game.current;

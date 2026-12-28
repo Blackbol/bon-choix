@@ -55,12 +55,14 @@ export function questionScreen(opts: {
   const card = el('section', { class: 'card' });
 
   const progress = el('div', { class: 'progress' });
+  const done = index + (answered ? 1 : 0);
+  const percent = Math.round((done / total) * 100);
   const fill = el('span');
-  fill.style.width = `${((index + (answered ? 1 : 0)) / total) * 100}%`;
+  fill.style.width = `${(done / total) * 100}%`;
   progress.append(
     el('span', {}, [`${index + 1} / ${total}`]),
     el('div', { class: 'bar', role: 'presentation' }, [fill]),
-    el('span', {}, [`${Math.round((index / total) * 100)} %`]),
+    el('span', {}, [`${percent} %`]),
   );
 
   card.append(
@@ -75,8 +77,9 @@ export function questionScreen(opts: {
 
   card.append(legend(question, answered, answeredId));
 
-  const live = el('div', { class: 'reveal', role: 'status', 'aria-live': 'polite' });
+  // La zone de reponse n'existe qu'une fois la reponse donnee : pas de cadre vide.
   if (answered) {
+    const live = el('div', { class: 'reveal', role: 'status', 'aria-live': 'polite' });
     live.append(
       el('p', { class: `verdict ${wasRight ? 'good' : 'bad'}` }, [
         wasRight ? 'Bon choix.' : 'Raté.',
@@ -88,8 +91,8 @@ export function questionScreen(opts: {
     ]);
     next.addEventListener('click', onNext);
     live.append(el('div', { class: 'actions' }, [next]));
+    card.append(live);
   }
-  card.append(live);
 
   return card;
 }
@@ -126,21 +129,17 @@ function artwork(
     button.style.width = `${spot.width}%`;
     button.style.height = `${spot.height}%`;
 
-    // L'image porte deja le numero de chaque urinoir : le badge n'apparait
-    // qu'apres la reponse, pour la marque correcte ou fausse.
-    const badge = answered ? el('span', { class: 'hotspot-num', 'aria-hidden': 'true' }, ['']) : null;
-    if (answered) {
-      button.disabled = true;
-      if (option.id === question.answerId) {
-        button.classList.add('correct');
-        if (badge) badge.textContent = '✓';
-      } else if (option.id === answeredId) {
-        button.classList.add('wrong');
-        if (badge) badge.textContent = '✕';
-      }
-    } else {
-      button.addEventListener('click', () => onAnswer(option.id));
-    }
+    // L'image porte deja le numero de chaque urinoir : une pastille n'apparait
+    // que sur les deux urinoirs a marquer, la bonne reponse et le mauvais choix.
+    const isAnswer = option.id === question.answerId;
+    const isMiss = answered && option.id === answeredId && !isAnswer;
+    const badge = answered && (isAnswer || isMiss)
+      ? el('span', { class: 'hotspot-num', 'aria-hidden': 'true' }, [isAnswer ? '✓' : '✕'])
+      : null;
+    if (answered) button.disabled = true;
+    if (isAnswer) button.classList.add('correct');
+    else if (isMiss) button.classList.add('wrong');
+    if (!answered) button.addEventListener('click', () => onAnswer(option.id));
     if (badge) button.append(badge);
     overlay.append(button);
   });
@@ -148,7 +147,7 @@ function artwork(
   return el('div', { class: 'artwork' }, [image, overlay]);
 }
 
-/** Legendre numrottee : relie chaque chiffre de l'image a son libelle. */
+/** Legendre numérotée : relie chaque chiffre de l'image a son libellé. */
 function legend(question: QuizQuestion, answered: boolean, answeredId: string | null): HTMLElement {
   const list = el('ol', { class: 'legend' });
   question.options.forEach((option, position) => {

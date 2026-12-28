@@ -108,4 +108,32 @@ describe('createGame', () => {
     game.start();
     expect(game.state.screen).toBe('result');
   });
+
+  it('restaure un parcours partage, score compris', () => {
+    const game = createGame(quiz);
+    const choices = quiz.map((q) => q.options.findIndex((o) => o.id === q.answerId));
+    game.restore(choices);
+    expect(game.state.screen).toBe('result');
+    expect(game.state.score).toBe(total);
+    expect(game.state.choices).toEqual(choices);
+  });
+
+  it('recalcule le score a la restauration, pas dans le lien', () => {
+    const game = createGame(quiz);
+    const choices = quiz.map((_, i) => (i === 0 ? 0 : 1));
+    game.restore(choices);
+    // Le score doit correspondre aux vraies reponses, quel que soit le lien.
+    const attendu = choices.reduce<number>((sum, position, index) => {
+      const question = quiz[index]!;
+      return question.options[position]?.id === question.answerId ? sum + 1 : sum;
+    }, 0);
+    expect(game.state.score).toBe(attendu);
+  });
+
+  it('ignore un parcours partage dont la longueur ne correspond pas', () => {
+    const game = createGame(quiz);
+    game.restore([0, 1]);
+    expect(game.state.screen).toBe('intro');
+    expect(game.state.choices).toEqual([]);
+  });
 });

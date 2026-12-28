@@ -48,6 +48,14 @@ body {
   padding: 24px;
 }
 
+/* L'intro est la seule porte d'entree : elle centre l'ecran au lieu de
+   flotter dans le coin haut d'une page vide. */
+#app.is-intro {
+  display: grid;
+  align-content: center;
+  min-height: calc(100dvh - 112px);
+}
+
 .scene {
   color: var(--muted);
   font-size: 0.85rem;
@@ -148,6 +156,7 @@ h2 { font-size: 1.25rem; margin: 0 0 16px; line-height: 1.35; }
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-color: var(--accent);
+  border-radius: var(--radius-sm);
 }
 
 .hotspot.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }

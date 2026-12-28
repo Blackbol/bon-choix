@@ -4,8 +4,8 @@ import { mount } from '../src/ui/app';
 import { quiz } from '../src/data/quiz';
 import { hotspots } from '../src/data/hotspots';
 
-function setup(): { root: HTMLElement } {
-  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>');
+function setup(url = 'http://localhost/'): { root: HTMLElement } {
+  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url });
   globalThis.window = dom.window as unknown as Window & typeof globalThis;
   globalThis.document = dom.window.document;
   Object.defineProperty(globalThis, 'navigator', {
@@ -155,5 +155,50 @@ describe('parcours utilisateur', () => {
       const next = root.querySelector('.reveal .btn');
       if (next) click(next);
     }
+  });
+
+  it('n’affiche aucune boite vide avant d’avoir répondu', () => {
+    mount(root);
+    click(root.querySelector('.btn'));
+    expect(root.querySelector('.reveal')).toBeNull();
+  });
+
+  it('ne dessine qu’une pastille par urinoir marque, apres reponse', () => {
+    mount(root);
+    click(root.querySelector('.btn'));
+    const question = quiz[0]!;
+    const wrong = question.options.find((o) => o.id !== question.answerId)!;
+    click(spotFor(root, wrong.label));
+    const badges = [...root.querySelectorAll('.hotspot-num')];
+    // Une pastille pour la bonne reponse, une pour le mauvais choix, pas le reste.
+    expect(badges).toHaveLength(2);
+    expect(badges.every((b) => (b.textContent ?? '').trim().length > 0)).toBe(true);
+  });
+
+  it('aligne le pourcentage affiche sur la barre de progression', () => {
+    mount(root);
+    click(root.querySelector('.btn'));
+    click(spots(root)[0]);
+    const fill = root.querySelector('.bar > span') as HTMLElement | null;
+    const labels = [...root.querySelectorAll('.progress > span')].map((s) => text(s));
+    const shown = Number(labels.at(-1)?.replace(/\s*%/, '').trim());
+    const width = Number((fill?.style.width ?? '0%').replace('%', ''));
+    expect(Math.abs(shown - width)).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('lien partage', () => {
+  it('rouvre directement le resultat quand le hash porte un parcours', () => {
+    const choices = quiz.map((q) => q.options.findIndex((o) => o.id === q.answerId));
+    const { root } = setup(`http://localhost/#r=${choices.join('')}`);
+    mount(root);
+    expect(root.querySelector('.recap')).not.toBeNull();
+    expect(text(root.querySelector('.score'))).toContain(String(quiz.length));
+  });
+
+  it('laisse l’intro intacte sur un hash invalide', () => {
+    const { root } = setup('http://localhost/#r=abc');
+    mount(root);
+    expect(root.querySelector('h1')?.textContent).toContain('urinoir');
   });
 });

@@ -17,6 +17,7 @@ export interface Game {
   answer(optionId: string): void;
   next(): void;
   reset(): void;
+  restore(choices: number[]): void;
   shareHash(): string;
 }
 
@@ -82,6 +83,18 @@ export function createGame(questions: QuizQuestion[]): Game {
       state.score = 0;
       state.answeredId = null;
       state.choices = [];
+    },
+    restore(choices) {
+      if (choices.length !== questions.length) return;
+      state.choices = [...choices];
+      state.score = choices.reduce((sum, position, index) => {
+        const question = questions[index];
+        if (!question) return sum;
+        return question.options[position]?.id === question.answerId ? sum + 1 : sum;
+      }, 0);
+      state.index = choices.length - 1;
+      state.answeredId = null;
+      state.screen = 'result';
     },
     shareHash() {
       return `#r=${state.choices.join('')}`;
