@@ -36,10 +36,14 @@ export async function renderAll(definitions) {
   return results;
 }
 
-/** Zone d'un urinoir : corps et canal, avec un peu de marge. */
+/**
+ * Zone d'un urinoir : pastille numerotee compris, du chiffre au bas de l'appareil.
+ * La zone couvre donc l'element que le joueur voit, pas seulement la porcelaine.
+ */
 export function spotRect(spot) {
-  const half = spot.kind === 'stall' ? 30 : 25;
-  const top = spot.kind === 'stall' ? 46 : 48;
+  const isStall = spot.kind === 'stall';
+  const half = isStall ? 33 : 25;
+  const top = isStall ? 8 : 12;
   const bottom = 150;
   return {
     left: ((spot.x - half) / VIEW.width) * 100,

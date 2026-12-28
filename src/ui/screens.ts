@@ -126,20 +126,22 @@ function artwork(
     button.style.width = `${spot.width}%`;
     button.style.height = `${spot.height}%`;
 
-    const badge = el('span', { class: 'hotspot-num', 'aria-hidden': 'true' }, [`${position + 1}`]);
+    // L'image porte deja le numero de chaque urinoir : le badge n'apparait
+    // qu'apres la reponse, pour la marque correcte ou fausse.
+    const badge = answered ? el('span', { class: 'hotspot-num', 'aria-hidden': 'true' }, ['']) : null;
     if (answered) {
       button.disabled = true;
       if (option.id === question.answerId) {
         button.classList.add('correct');
-        badge.textContent = '✓';
+        if (badge) badge.textContent = '✓';
       } else if (option.id === answeredId) {
         button.classList.add('wrong');
-        badge.textContent = '✕';
+        if (badge) badge.textContent = '✕';
       }
     } else {
       button.addEventListener('click', () => onAnswer(option.id));
     }
-    button.append(badge);
+    if (badge) button.append(badge);
     overlay.append(button);
   });
 
