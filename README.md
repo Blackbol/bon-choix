@@ -19,7 +19,7 @@ Sur [GitHub Pages](https://blackbol.github.io/bon-choix/) — ou ouvrez `dist/in
 ```bash
 npm install
 npm run dev             # serveur de dev
-npm test                # 57 tests (données, zones, score, moteur, UI, rendu)
+npm test                # 66 tests (données, zones, score, moteur, UI, rendu, lisibilité)
 npm run render:art      # régénère les scènes PNG et les zones cliquables
 npm run check:art       # vérifie au pixel que chaque zone contient un urinoir
 npm run verify:journey  # rejoue le parcours sur le bundle construit (après build)
@@ -70,6 +70,11 @@ Chaque zone cliquable est un `<button>` positionné en pourcentages sur l'image 
 `aria-label` avec le libellé et la position, marque ✓ ou ✕ après la réponse. Un `<map>`/`<area>` aurait
 fait le même travail visuel sans focus clavier ni lecture par lecteur d'écran.
 
+Le numéro de chaque urinoir est dessiné dans l'image, au-dessus de l'appareil. Le chiffre est un tracé
+vectoriel, pas du texte : aucune police à embarquer, rendu identique partout. La légende sous l'image
+relie alors le numéro au libellé. Les urinoirs font 50×84 dans un cadre de 400×200, soit 42 % de la
+hauteur : la scène se lit d'un coup d'œil, sans avoir à la décrire.
+
 ## Tests
 
 - `validate` : le contenu du quiz est vérifié, y compris les identifiants et les notes.
@@ -78,3 +83,6 @@ fait le même travail visuel sans focus clavier ni lecture par lecteur d'écran.
 - `game` : un clic par question, score, navigation, reset.
 - `app` : parcours complet en jsdom, zones cliquables, légende, résultat.
 - `render` : le script refuse un SVG vide ou invalide.
+- `legibility` : une pastille numérotée par option, alignée sur l'urinoir, un glyphe par chiffre,
+  contraste porcelaine/contour, densité de formes par scène. Le test lit le SVG généré, pas des pixels :
+  les définitions sont la source de vérité et le rendu est déterministe.
